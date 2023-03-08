@@ -1,6 +1,6 @@
 # Unlocked Package namespace strategy
 
-* Status: review
+* Status: approved
 * Date: 03-04-2023
 
 Technical Story: [#36](https://github.com/salesforce/apex-mockery/issues/36)
@@ -28,7 +28,7 @@ Meaning code outside our namespaced managed package cannot be stubbed using our 
 
 ## Decision Outcome TODO
 
-Chosen option: "{option 1}", because {justification. e.g., only option, which meets k.o. criterion decision driver | which resolves force {force} | … | comes out best (see below)}.
+Chosen option: "Unlocked Package without namespace", because most of the customer don't have a namespaced org (only ISV) so it does not require them to build `StubBuilder` implementation to use to package.
 
 ### Positive Consequences <!-- optional -->
 
@@ -48,7 +48,7 @@ This solution remove the namespace from the unlocked package created.
 It fixes the issue of accessing `Test.createStub` from the `Mock` class for unnamespaced type.
 The solution is [not installable inside a namespaced org](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_unlocked_pkg_namespace_collisions.htm#:~:text=Fail.,with%20a%20namespace.) and requires customer to deploy from source or to build their own package with their namespace from the sources.
 
-In order to work with namespaced code, the stub need to be built from inside the namespace and then passed to the `Mock` using the `MockFactory` sample provided.
+In order to work with namespaced code, the namespaced code need to provide its own `StubBuilder` implementation.
 
 `MockFactory` need to be packaged inside namespace to be used with namespaced code. It cannot be part our the package
 
@@ -65,9 +65,7 @@ It needs to transform `public` access modifier to `global` for needed methods.
 
 The solution is [installable inside a namespaced org](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_unlocked_pkg_namespace_collisions.htm#:~:text=Fail.,with%20a%20namespace.).
 
-In order to work cross namespaced, the stub need to be built from inside the namespace and then passed to the `Mock` using the `MockFactory` sample provided.
-
-`MockFactory` need to be either deployed to be used with unnamespaced code or packaged inside namespace to be used with namespaced code.
+In order to work cross namespaced, Stub must be build from a `StubBuilder` implementation in the same namespace as the type to build.
 
 It cannot be part of the package
 
@@ -81,3 +79,4 @@ PR with this solution [#38](https://github.com/salesforce/apex-mockery/pull/38)
 
 * [Package namespace collision](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_unlocked_pkg_namespace_collisions.htm#:~:text=Fail.,with%20a%20namespace.)
 * [`Test.createStub()` namespace mechanism](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_testing_stub_api.htm#:~:text=The%20object%20being%20mocked%20must%20be%20in%20the%20same%20namespace%20as%20the%20call%20to%20the%20Test.createStub()%20method.%20However%2C%20the%20implementation%20of%20the%20StubProvider%20interface%20can%20be%20in%20another%20namespace.)
+* [Dependency overview](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_dev2gp_dependency_overview.htm)
