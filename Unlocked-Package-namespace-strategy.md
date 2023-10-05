@@ -26,7 +26,7 @@ Meaning code outside our namespaced managed package cannot be stubbed using our 
 * Unlocked Package without namespace
 * Unlocked Package with namespace
 
-## Decision Outcome TODO
+## Decision Outcome
 
 Chosen option: "Unlocked Package without namespace", because most of the customer don't have a namespaced org (only ISV) so it does not require them to build `StubBuilder` implementation to use to package.
 
